@@ -3,6 +3,17 @@
 use dioxus::{document::Stylesheet, prelude::*};
 use dioxus_logger::tracing;
 
+#[derive(Routable, PartialEq, Clone)]
+enum Route {
+    #[route("/")]
+    #[redirect("/a", || Route::Hello {  })]
+    Hello {},
+    #[route("/world/:id")]
+    World { id: i32 },
+    #[route("/:..a")]
+    NotFound { a: Vec<String> },
+}
+
 fn main() {
     tracing_wasm::set_as_global_default();
     launch(App);
@@ -79,9 +90,15 @@ fn App() -> Element {
         div{Hello {  }}
     ) */
 
-    rsx!(
+    /* rsx!(
         Stylesheet { href: asset!("assets/main.css") }
         div { Hello {  } }
+    ) */
+
+    rsx!(
+        Stylesheet { href: asset!("assets/main.css") }
+
+        Router::<Route> {}
     )
 }
 
@@ -162,9 +179,10 @@ fn Hello() -> Element {
     let v1 = vec!["Hello", "World", "hello", "world"];
 
     let mut message = use_signal(|| String::from(""));
+    let navigator = use_navigator();
 
     rsx!(
-        div {class: if condition {"a"} else {"b"}, "Hello"}
+        /* div {class: if condition {"a"} else {"b"}, "Hello"}
         for i in 0..3 {
             div { "hello {i}" }
         }
@@ -173,11 +191,18 @@ fn Hello() -> Element {
             v1.iter().map(|item| rsx!(
                 h1 { "{item}" }
             ))
-        }
+        } */
 
         div {
             h1 {"message: {message}"}
             input {r#type: "text", oninput: move |e| message.set(e.value())}
+            Link {to: Route::World { id: 1 }, "World"}
+            button { onclick: move |_| {
+                match navigator.push(Route::World { id: 1 }) {
+                    None => (),
+                    Some(f) => println!("{:?}", f),
+                }
+            }, "Go to The World" }
         }
     )
 }
@@ -188,11 +213,37 @@ struct Person {
     age: i32,
 }
 
-#[component]
+/* #[component]
 fn World() -> Element {
     let value = use_context::<Signal<String>>();
 
     rsx!(
         h1 { "{value}" }
+    )
+} */
+
+#[component]
+fn World(id: i32) -> Element {
+    let navigator = use_navigator();
+
+    rsx!(
+        h1 { "World id : {id}" }
+        Link {to: Route::Hello{}, "Hello"}
+        button {
+            onclick: move |_| {
+                navigator.go_back()
+            },
+            "Go back"
+        }
+    )
+}
+
+#[component]
+fn NotFound(a: Vec<String>) -> Element {
+    rsx!(
+        h1 { "Not Found" }
+        for i in a {
+            p { "{i}" }
+        }
     )
 }
