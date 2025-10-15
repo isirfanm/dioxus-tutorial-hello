@@ -180,6 +180,9 @@ fn Hello() -> Element {
 
     let mut message = use_signal(|| String::from(""));
     let navigator = use_navigator();
+    let cb = use_callback(move |e: Event<FormData>| message.set(e.value()));
+
+    let dog_img = asset!("assets/dog.jpg");
 
     rsx!(
         /* div {class: if condition {"a"} else {"b"}, "Hello"}
@@ -193,7 +196,7 @@ fn Hello() -> Element {
             ))
         } */
 
-        div {
+        /* div {
             h1 {"message: {message}"}
             input {r#type: "text", oninput: move |e| message.set(e.value())}
             Link {to: Route::World { id: 1 }, "World"}
@@ -203,7 +206,22 @@ fn Hello() -> Element {
                     Some(f) => println!("{:?}", f),
                 }
             }, "Go to The World" }
+        } */
+
+        div {
+            h1 {"message : {message}"}
+            input {r#type: "text", oninput: move |e| cb(e)}
+            Link {to: Route::World{id: 1}, "World"}
+            button {
+                onclick: move |_| {
+                    match navigator.push(Route::World { id: 1 }) {
+                        None => (),
+                        Some(f) => println!("{:?}", f),
+                    }
+                }, "Go to The World"
+            }
         }
+        img { src: "{dog_img}", width: "200px", height: "200px" }
     )
 }
 
@@ -225,14 +243,16 @@ fn World() -> Element {
 #[component]
 fn World(id: i32) -> Element {
     let navigator = use_navigator();
+    let cb = use_callback(move |_| navigator.go_back());
 
     rsx!(
         h1 { "World id : {id}" }
         Link {to: Route::Hello{}, "Hello"}
         button {
-            onclick: move |_| {
+            /* onclick: move |_| {
                 navigator.go_back()
-            },
+            }, */
+            onclick: cb,
             "Go back"
         }
     )
