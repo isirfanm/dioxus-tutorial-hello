@@ -2,6 +2,7 @@
 
 use dioxus::{document::Stylesheet, prelude::*};
 use dioxus_logger::tracing;
+use serde::Deserialize;
 
 #[derive(Routable, PartialEq, Clone)]
 enum Route {
@@ -167,6 +168,12 @@ fn Hello() -> Element {
     )
 } */
 
+#[derive(Deserialize)]
+struct ImageResponse {
+    message: String,
+    status: String,
+}
+
 #[component]
 fn Hello() -> Element {
     let condition = true;
@@ -184,6 +191,23 @@ fn Hello() -> Element {
     let cb = use_callback(move |e: Event<FormData>| message.set(e.value()));
 
     let dog_img = asset!("assets/dog.jpg");
+
+    let mut img_resource = use_resource(|| async {
+        reqwest::get("https://dog.ceo/api/breeds/image/random")
+            .await
+            .unwrap()
+            .json::<ImageResponse>()
+            .await
+            .unwrap()
+    });
+
+    let image_url = match &*img_resource.read_unchecked() {
+        Some(res) => res.message.clone(),
+        None => String::new(),
+    };
+    
+    let mut count = use_signal(|| 0);
+    let memo = use_memo(move || count * 2);
 
     rsx!(
         /* div {class: if condition {"a"} else {"b"}, "Hello"}
@@ -221,8 +245,17 @@ fn Hello() -> Element {
                     }
                 }, "Go to The World"
             }
+            img { src: "{dog_img}", width: "200px", height: "200px" }
+            if !image_url.is_empty() {
+                h1 { "url: {image_url}"}
+                img { src: image_url, width: "200px", height: "200px" }
+            }
+            button { onclick: move |_| img_resource.restart(), "Get another picture" }
+            
+            button { onclick: move |_| count+= 1, "+1" }
+            h2 { "count: {count}"}
+            h2 { "memo: {memo}" }
         }
-        img { src: "{dog_img}", width: "200px", height: "200px" }
     )
 }
 
