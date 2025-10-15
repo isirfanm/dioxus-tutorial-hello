@@ -20,6 +20,7 @@ fn main() {
 }
 
 fn App() -> Element {
+    let main_css = asset!("assets/main.css");
     // let message: &str = "Hello";
     // let number: i32 = 10;
     // let is_valid = true;
@@ -96,7 +97,7 @@ fn App() -> Element {
     ) */
 
     rsx!(
-        Stylesheet { href: asset!("assets/main.css") }
+        Stylesheet { href: main_css }
 
         Router::<Route> {}
     )
