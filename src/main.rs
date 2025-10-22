@@ -1,7 +1,7 @@
 #![allow(non_snake_case)]
 
 use dioxus::{document::Stylesheet, prelude::*};
-use dioxus_logger::tracing;
+// use dioxus_logger::tracing;
 use serde::Deserialize;
 
 #[derive(Routable, PartialEq, Clone)]
@@ -21,7 +21,6 @@ fn main() {
 }
 
 fn App() -> Element {
-    let main_css = asset!("assets/main.css");
     // let message: &str = "Hello";
     // let number: i32 = 10;
     // let is_valid = true;
@@ -97,6 +96,7 @@ fn App() -> Element {
         div { Hello {  } }
     ) */
 
+    let main_css = asset!("assets/main.css");
     rsx!(
         Stylesheet { href: main_css }
 
