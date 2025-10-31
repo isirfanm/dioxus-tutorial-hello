@@ -16,7 +16,11 @@ project/
 3. Run the following command in the root of the project to start the Tailwind CSS compiler:
 
 ```bash
-npx tailwindcss -i ./tailwind.css -o ./assets/tailwind.css --watch
+# install tailwindcss
+npm install -D tailwindcss@3
+
+# compile
+npx tailwindcss -i ./input.css -o ./assets/tailwind.css --watch
 ```
 
 ### Serving Your App
