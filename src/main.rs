@@ -1,6 +1,8 @@
 #![allow(non_snake_case)]
 
 use dioxus::{document::Stylesheet, prelude::*};
+use dioxus_logger::tracing::info;
+use futures_util::StreamExt;
 // use dioxus_logger::tracing;
 use serde::Deserialize;
 
@@ -168,6 +170,11 @@ fn Hello() -> Element {
     )
 } */
 
+enum Action {
+    Start,
+    Stop,
+}
+
 #[derive(Deserialize)]
 struct ImageResponse {
     message: String,
@@ -205,9 +212,17 @@ fn Hello() -> Element {
         Some(res) => res.message.clone(),
         None => String::new(),
     };
-    
+
     let mut count = use_signal(|| 0);
     let memo = use_memo(move || count * 2);
+    let client = use_coroutine(|mut rx: UnboundedReceiver<Action>| async move {
+        while let Some(msg) = rx.next().await {
+            match msg {
+                Action::Start => info!("start"),
+                Action::Stop => info!("stop"),
+            }
+        }
+    });
 
     rsx!(
         /* div {class: if condition {"a"} else {"b"}, "Hello"}
@@ -251,10 +266,17 @@ fn Hello() -> Element {
                 img { src: image_url, width: "200px", height: "200px" }
             }
             button { onclick: move |_| img_resource.restart(), "Get another picture" }
-            
+
             button { onclick: move |_| count+= 1, "+1" }
             h2 { "count: {count}"}
             h2 { "memo: {memo}" }
+
+            div {
+                h1 { "Hello "}
+                button { onclick: move |_| client.send(Action::Start), "Start" }
+                button { onclick: move |_| client.send(Action::Stop), "Stop"}
+            }
+
         }
     )
 }
