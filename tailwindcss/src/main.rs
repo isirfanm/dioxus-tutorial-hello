@@ -9,6 +9,6 @@ fn main() {
 #[component]
 fn App() -> Element {
     rsx!(
-        h1 { "Hello world!" }
+        h1 { class: "text-sky-500 bg-slate-500 text-5xl", "Hello world!" }
     )
 }
